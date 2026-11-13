@@ -213,6 +213,15 @@ test('Waddle: Hakkında sayfasında gizliliğin altında yeni sekmede açılan d
   assert.match(readFileSync(join(root, 'js/i18n.js'), 'utf8'), /'phone\.support': 'Support'/);
 });
 
+test('Waddle: yayında, App Store linki gizlilik ve destekten önce ayrı grupta', () => {
+  const app = block('data-app-screen', 'waddle');
+  const store = 'https://apps.apple.com/tr/app/waddle-hava-durumu/id6825917665?l=tr';
+  assert.match(app, new RegExp(`<a[^>]+href="${store.replace(/[.?/]/g, '\\$&')}"[^>]+target="_blank" rel="noopener">App Store<`), 'App Store linki yok');
+  const i = app.indexOf(store);
+  assert.ok(i < app.indexOf('apps/waddle/privacy/'), 'App Store gizlilikten sonra');
+  assert.ok(app.lastIndexOf('<ul class="ios-group">', i) !== app.lastIndexOf('<ul class="ios-group">', app.indexOf('apps/waddle/privacy/')), 'mağaza linki gizlilikle aynı grupta');
+});
+
 test('Waddle: App Store destek sayfası, önce Türkçe sonra İngilizce', () => {
   const page = readFileSync(join(root, 'apps/waddle/support/index.html'), 'utf8');
   const tr = page.indexOf('id="tr"'), en = page.indexOf('id="en"');
