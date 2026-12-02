@@ -205,6 +205,24 @@ test('Waddle: Hakkında sayfasında yeni sekmede açılan gizlilik politikası',
   assert.match(page, /href="\/"/, 'siteye dönüş linki yok');
 });
 
+test('Waddle gizlilik: anonim kullanım verisi iki dilde anlatılır, "analiz yok" çelişkisi kalmaz', () => {
+  const page = readFileSync(join(root, 'apps/waddle/privacy/index.html'), 'utf8');
+  const en = page.slice(page.indexOf('id="en"'), page.indexOf('id="tr"'));
+  const tr = page.slice(page.indexOf('id="tr"'));
+  assert.match(en, /<h3>2\.6 Anonymous usage data/);
+  assert.match(tr, /<h3>2\.6 Anonim kullanım verisi/);
+  assert.match(en, /<h3>2\.7 Crash reports/);
+  assert.match(tr, /<h3>2\.7 Çökme raporları/);
+  for (const s of ['deleted after 400 days at most', '“Anonymous usage data”', 'IP addresses are not stored']) assert.ok(en.includes(s), `EN: ${s} yok`);
+  for (const s of ['en geç 400 gün sonra silinir', '“Anonim kullanım verisi”', 'IP adresi saklanmaz']) assert.ok(tr.includes(s), `TR: ${s} yok`);
+  // saklama süreleri tablosu ve haklar bölümü de güncel olmalı
+  assert.match(en, /<td>Anonymous usage data<\/td><td>Server<\/td><td>[^<]*400 days/);
+  assert.match(tr, /<td>Anonim kullanım verisi<\/td><td>Sunucu<\/td><td>[^<]*400 gün/);
+  // eski "hiç analiz yok" iddiaları artık doğru değil
+  for (const s of ['no analytics tools', 'No analytics, statistics', 'analiz aracı ya da izleme', 'Analiz, istatistik']) assert.ok(!page.includes(s), `çelişen ifade kalmış: ${s}`);
+  assert.ok(!page.includes('1 November 2026') && !page.includes('1 Kasım 2026'), 'yürürlük tarihi güncellenmemiş');
+});
+
 test('Waddle: Hakkında sayfasında gizliliğin altında yeni sekmede açılan destek linki', () => {
   const app = block('data-app-screen', 'waddle');
   assert.match(app, /<a[^>]+href="apps\/waddle\/support\/"[^>]+target="_blank"/, 'destek linki yok ya da yeni sekmede açılmıyor');
