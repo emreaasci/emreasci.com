@@ -223,6 +223,16 @@ test('Waddle gizlilik: anonim kullanım verisi iki dilde anlatılır, "analiz yo
   assert.ok(!page.includes('1 November 2026') && !page.includes('1 Kasım 2026'), 'yürürlük tarihi güncellenmemiş');
 });
 
+test('Waddle gizlilik: efekt akıcılığı (FPS) özeti 2.6 içinde iki dilde anlatılır', () => {
+  const page = readFileSync(join(root, 'apps/waddle/privacy/index.html'), 'utf8');
+  const sec = (id, from, to) => { const s = page.slice(page.indexOf(`id="${id}"`)); return s.slice(s.indexOf(from), s.indexOf(to)); };
+  const en = sec('en', '<h3>2.6', '<h3>2.7');
+  const tr = sec('tr', '<h3>2.6', '<h3>2.7');
+  for (const s of ['frames per second', 'daily summary', 'anonymous install identifier', 'deleted after 400 days']) assert.ok(en.includes(s), `EN 2.6: ${s} yok`);
+  for (const s of ['saniyedeki kare sayısı', 'günlük özet', 'anonim kurulum kimliğiyle', 'Ayarlar’daki anahtar kapatıldığında hemen silinir']) assert.ok(tr.includes(s), `TR 2.6: ${s} yok`);
+  assert.ok(page.includes('5 December 2026') && page.includes('5 Aralık 2026'), 'yürürlük tarihi güncellenmemiş');
+});
+
 test('Waddle: Hakkında sayfasında gizliliğin altında yeni sekmede açılan destek linki', () => {
   const app = block('data-app-screen', 'waddle');
   assert.match(app, /<a[^>]+href="apps\/waddle\/support\/"[^>]+target="_blank"/, 'destek linki yok ya da yeni sekmede açılmıyor');
